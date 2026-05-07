@@ -1,0 +1,12 @@
+import { pgTable, serial, integer, text, timestamp } from "drizzle-orm/pg-core";
+import { usersTable } from "./users";
+import { productsTable } from "./products";
+
+export const cartItemsTable = pgTable("cart_items", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => usersTable.id),
+  productId: integer("product_id").notNull().references(() => productsTable.id),
+  quantity: integer("quantity").notNull().default(1),
+  selectedColor: text("selected_color"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});

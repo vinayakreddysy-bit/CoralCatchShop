@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Coral Catch"
+version = "1.0.0"
+id = "artifacts/coral-catch"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 19444
+
+[services.development]
+run = "pnpm --filter @workspace/coral-catch run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/coral-catch", "run", "build" ]
+publicDir = "artifacts/coral-catch/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19444"
+BASE_PATH = "/"
