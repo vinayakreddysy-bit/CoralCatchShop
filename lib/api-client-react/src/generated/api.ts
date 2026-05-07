@@ -21,6 +21,7 @@ import type {
   AuthResponse,
   Cart,
   Category,
+  CreateFaqBody,
   CreateOrderBody,
   CreateProductBody,
   CreateReturnRequestBody,
@@ -40,6 +41,7 @@ import type {
   UpdateCartItemBody,
   UpdateOrderStatusBody,
   UpdateReturnRequestBody,
+  UpdateUserRoleBody,
   User,
 } from "./api.schemas";
 
@@ -2438,6 +2440,263 @@ export function useListFaqs<
 }
 
 /**
+ * @summary Create a FAQ (admin)
+ */
+export const getCreateFaqUrl = () => {
+  return `/api/faqs`;
+};
+
+export const createFaq = async (
+  createFaqBody: CreateFaqBody,
+  options?: RequestInit,
+): Promise<Faq> => {
+  return customFetch<Faq>(getCreateFaqUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createFaqBody),
+  });
+};
+
+export const getCreateFaqMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createFaq>>,
+    TError,
+    { data: BodyType<CreateFaqBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createFaq>>,
+  TError,
+  { data: BodyType<CreateFaqBody> },
+  TContext
+> => {
+  const mutationKey = ["createFaq"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createFaq>>,
+    { data: BodyType<CreateFaqBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createFaq(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateFaqMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createFaq>>
+>;
+export type CreateFaqMutationBody = BodyType<CreateFaqBody>;
+export type CreateFaqMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Create a FAQ (admin)
+ */
+export const useCreateFaq = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createFaq>>,
+    TError,
+    { data: BodyType<CreateFaqBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createFaq>>,
+  TError,
+  { data: BodyType<CreateFaqBody> },
+  TContext
+> => {
+  return useMutation(getCreateFaqMutationOptions(options));
+};
+
+/**
+ * @summary Update a FAQ (admin)
+ */
+export const getUpdateFaqUrl = (id: number) => {
+  return `/api/faqs/${id}`;
+};
+
+export const updateFaq = async (
+  id: number,
+  createFaqBody: CreateFaqBody,
+  options?: RequestInit,
+): Promise<Faq> => {
+  return customFetch<Faq>(getUpdateFaqUrl(id), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createFaqBody),
+  });
+};
+
+export const getUpdateFaqMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateFaq>>,
+    TError,
+    { id: number; data: BodyType<CreateFaqBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateFaq>>,
+  TError,
+  { id: number; data: BodyType<CreateFaqBody> },
+  TContext
+> => {
+  const mutationKey = ["updateFaq"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateFaq>>,
+    { id: number; data: BodyType<CreateFaqBody> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateFaq(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateFaqMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateFaq>>
+>;
+export type UpdateFaqMutationBody = BodyType<CreateFaqBody>;
+export type UpdateFaqMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Update a FAQ (admin)
+ */
+export const useUpdateFaq = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateFaq>>,
+    TError,
+    { id: number; data: BodyType<CreateFaqBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateFaq>>,
+  TError,
+  { id: number; data: BodyType<CreateFaqBody> },
+  TContext
+> => {
+  return useMutation(getUpdateFaqMutationOptions(options));
+};
+
+/**
+ * @summary Delete a FAQ (admin)
+ */
+export const getDeleteFaqUrl = (id: number) => {
+  return `/api/faqs/${id}`;
+};
+
+export const deleteFaq = async (
+  id: number,
+  options?: RequestInit,
+): Promise<MessageResponse> => {
+  return customFetch<MessageResponse>(getDeleteFaqUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteFaqMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteFaq>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteFaq>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["deleteFaq"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteFaq>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteFaq(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteFaqMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteFaq>>
+>;
+
+export type DeleteFaqMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Delete a FAQ (admin)
+ */
+export const useDeleteFaq = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteFaq>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteFaq>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getDeleteFaqMutationOptions(options));
+};
+
+/**
  * @summary List all users (admin)
  */
 export const getListUsersUrl = () => {
@@ -2501,6 +2760,93 @@ export function useListUsers<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * @summary Update user role (admin)
+ */
+export const getUpdateUserRoleUrl = (id: number) => {
+  return `/api/users/${id}/role`;
+};
+
+export const updateUserRole = async (
+  id: number,
+  updateUserRoleBody: UpdateUserRoleBody,
+  options?: RequestInit,
+): Promise<User> => {
+  return customFetch<User>(getUpdateUserRoleUrl(id), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(updateUserRoleBody),
+  });
+};
+
+export const getUpdateUserRoleMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateUserRole>>,
+    TError,
+    { id: number; data: BodyType<UpdateUserRoleBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateUserRole>>,
+  TError,
+  { id: number; data: BodyType<UpdateUserRoleBody> },
+  TContext
+> => {
+  const mutationKey = ["updateUserRole"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateUserRole>>,
+    { id: number; data: BodyType<UpdateUserRoleBody> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateUserRole(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateUserRoleMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateUserRole>>
+>;
+export type UpdateUserRoleMutationBody = BodyType<UpdateUserRoleBody>;
+export type UpdateUserRoleMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Update user role (admin)
+ */
+export const useUpdateUserRole = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateUserRole>>,
+    TError,
+    { id: number; data: BodyType<UpdateUserRoleBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateUserRole>>,
+  TError,
+  { id: number; data: BodyType<UpdateUserRoleBody> },
+  TContext
+> => {
+  return useMutation(getUpdateUserRoleMutationOptions(options));
+};
 
 /**
  * @summary Admin dashboard summary stats

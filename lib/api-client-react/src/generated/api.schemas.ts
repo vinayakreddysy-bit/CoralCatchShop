@@ -251,6 +251,25 @@ export interface Faq {
   sortOrder: number;
 }
 
+export interface CreateFaqBody {
+  question: string;
+  answer: string;
+  category?: string;
+  sortOrder?: number;
+}
+
+export type UpdateUserRoleBodyRole =
+  (typeof UpdateUserRoleBodyRole)[keyof typeof UpdateUserRoleBodyRole];
+
+export const UpdateUserRoleBodyRole = {
+  customer: "customer",
+  admin: "admin",
+} as const;
+
+export interface UpdateUserRoleBody {
+  role: UpdateUserRoleBodyRole;
+}
+
 export interface DashboardSummary {
   totalOrders: number;
   pendingOrders: number;

@@ -586,6 +586,49 @@ export const ListFaqsResponseItem = zod.object({
 export const ListFaqsResponse = zod.array(ListFaqsResponseItem);
 
 /**
+ * @summary Create a FAQ (admin)
+ */
+export const CreateFaqBody = zod.object({
+  question: zod.string(),
+  answer: zod.string(),
+  category: zod.string().optional(),
+  sortOrder: zod.number().optional(),
+});
+
+/**
+ * @summary Update a FAQ (admin)
+ */
+export const UpdateFaqParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateFaqBody = zod.object({
+  question: zod.string(),
+  answer: zod.string(),
+  category: zod.string().optional(),
+  sortOrder: zod.number().optional(),
+});
+
+export const UpdateFaqResponse = zod.object({
+  id: zod.number(),
+  question: zod.string(),
+  answer: zod.string(),
+  category: zod.string().nullish(),
+  sortOrder: zod.number(),
+});
+
+/**
+ * @summary Delete a FAQ (admin)
+ */
+export const DeleteFaqParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const DeleteFaqResponse = zod.object({
+  message: zod.string(),
+});
+
+/**
  * @summary List all users (admin)
  */
 export const ListUsersResponseItem = zod.object({
@@ -597,6 +640,26 @@ export const ListUsersResponseItem = zod.object({
   createdAt: zod.string(),
 });
 export const ListUsersResponse = zod.array(ListUsersResponseItem);
+
+/**
+ * @summary Update user role (admin)
+ */
+export const UpdateUserRoleParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateUserRoleBody = zod.object({
+  role: zod.enum(["customer", "admin"]),
+});
+
+export const UpdateUserRoleResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  email: zod.string(),
+  phone: zod.string().nullish(),
+  role: zod.enum(["customer", "admin"]),
+  createdAt: zod.string(),
+});
 
 /**
  * @summary Admin dashboard summary stats
