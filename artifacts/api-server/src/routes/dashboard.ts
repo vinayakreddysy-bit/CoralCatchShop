@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { db, ordersTable, usersTable, productsTable, returnRequestsTable } from "@workspace/db";
-import { eq, count, sum, desc } from "drizzle-orm";
+import { eq, count, sum, desc, gte, sql } from "drizzle-orm";
 import { requireAdmin } from "../middlewares/auth";
 
 const router: IRouter = Router();
@@ -42,6 +42,77 @@ router.get("/dashboard/summary", requireAdmin, async (_req, res): Promise<void> 
     totalProducts: productsCount.count,
     pendingReturns: pendingReturns.count,
     recentOrders: recentOrdersFormatted,
+  });
+});
+
+router.get("/dashboard/analytics", requireAdmin, async (_req, res): Promise<void> => {
+  const thirtyDaysAgo = new Date();
+  thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+
+  const twelveMonthsAgo = new Date();
+  twelveMonthsAgo.setMonth(twelveMonthsAgo.getMonth() - 12);
+
+  // Daily revenue + orders (last 30 days)
+  const dailyRows = await db.execute(sql`
+    SELECT
+      TO_CHAR(DATE_TRUNC('day', created_at), 'YYYY-MM-DD') AS date,
+      COALESCE(SUM(total_amount::numeric), 0)::float AS revenue,
+      COUNT(*)::int AS orders
+    FROM orders
+    WHERE created_at >= ${thirtyDaysAgo}
+    GROUP BY DATE_TRUNC('day', created_at)
+    ORDER BY DATE_TRUNC('day', created_at)
+  `);
+
+  // Monthly revenue + orders (last 12 months)
+  const monthlyRows = await db.execute(sql`
+    SELECT
+      TO_CHAR(DATE_TRUNC('month', created_at), 'Mon YYYY') AS month,
+      TO_CHAR(DATE_TRUNC('month', created_at), 'YYYY-MM') AS sort_key,
+      COALESCE(SUM(total_amount::numeric), 0)::float AS revenue,
+      COUNT(*)::int AS orders
+    FROM orders
+    WHERE created_at >= ${twelveMonthsAgo}
+    GROUP BY DATE_TRUNC('month', created_at)
+    ORDER BY DATE_TRUNC('month', created_at)
+  `);
+
+  // Orders by status
+  const statusRows = await db.execute(sql`
+    SELECT status, COUNT(*)::int AS count
+    FROM orders
+    GROUP BY status
+    ORDER BY count DESC
+  `);
+
+  // Top products by revenue extracted from JSON items
+  const topProductRows = await db.execute(sql`
+    SELECT
+      item->>'productName' AS name,
+      SUM((item->>'subtotal')::numeric)::float AS revenue,
+      SUM((item->>'quantity')::int)::int AS units
+    FROM orders, jsonb_array_elements(items) AS item
+    GROUP BY item->>'productName'
+    ORDER BY revenue DESC
+    LIMIT 5
+  `);
+
+  // City-wise order distribution
+  const cityRows = await db.execute(sql`
+    SELECT shipping_city AS city, COUNT(*)::int AS orders,
+      COALESCE(SUM(total_amount::numeric),0)::float AS revenue
+    FROM orders
+    GROUP BY shipping_city
+    ORDER BY orders DESC
+    LIMIT 6
+  `);
+
+  res.json({
+    daily: dailyRows.rows,
+    monthly: monthlyRows.rows,
+    statusBreakdown: statusRows.rows,
+    topProducts: topProductRows.rows,
+    cityBreakdown: cityRows.rows,
   });
 });
 
